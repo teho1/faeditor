@@ -501,15 +501,15 @@ QString existingCompanionBin(const QString &svdPath)
 
 QByteArray SvdStudioSetOrderModel::companionBinData() const
 {
-    // Use the original backup's .BIN when it sits next to the .SVD.
+    // Copy the original backup's .BIN verbatim. Its format is undocumented, so
+    // never synthesize one: an empty result means the original is missing.
     const QString src = m_sourcePath.isEmpty() ? QString() : existingCompanionBin(m_sourcePath);
-    if (!src.isEmpty()) {
-        QFile f(src);
-        if (f.open(QIODevice::ReadOnly) && f.size() <= 1024 * 1024)
-            return f.readAll();
-    }
-    // Every FA backup observed so far pairs the .SVD with 1024 zero bytes.
-    return QByteArray(1024, '\0');
+    if (src.isEmpty())
+        return {};
+    QFile f(src);
+    if (!f.open(QIODevice::ReadOnly) || f.size() > 1024 * 1024)
+        return {};
+    return f.readAll();
 }
 
 bool SvdStudioSetOrderModel::saveFile(const QUrl &url)
@@ -528,6 +528,13 @@ bool SvdStudioSetOrderModel::saveFile(const QUrl &url)
     }
     const QString binPath = companionBinPath(path);
     const QByteArray bin = companionBinData();
+    if (bin.isEmpty()) {
+        setError(QStringLiteral("The original %1.BIN was not found next to %2. Copy the whole backup "
+                                "(both .SVD and .BIN) from the SD card and open the .SVD from there.")
+                     .arg(QFileInfo(m_sourcePath.isEmpty() ? m_sourceName : m_sourcePath).completeBaseName(),
+                          m_sourceName));
+        return false;
+    }
     QSaveFile f(path);
     if (!f.open(QIODevice::WriteOnly) || f.write(out) != out.size() || !f.commit()) {
         setError(QStringLiteral("Could not write %1.").arg(QFileInfo(path).fileName()));

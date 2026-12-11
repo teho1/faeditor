@@ -251,14 +251,14 @@ private slots:
         QVERIFY(bin.open(QIODevice::ReadOnly));
         QCOMPARE(bin.readAll(), origBin);
 
-        // Without an original .BIN next to the source, 1024 zero bytes are written.
+        // Without the original .BIN, nothing is written: the .BIN is never guessed.
         SvdStudioSetOrderModel m2;
         QVERIFY(m2.loadData(makeBackup(), QStringLiteral("x.svd")));
         QVERIFY(m2.swap(0, 1));
-        QVERIFY(m2.saveFile(QUrl::fromLocalFile(dir.filePath(QStringLiteral("test.svd")))));
-        QFile bin2(dir.filePath(QStringLiteral("test.bin")));
-        QVERIFY(bin2.open(QIODevice::ReadOnly));
-        QCOMPARE(bin2.readAll(), QByteArray(1024, '\0'));
+        QVERIFY(!m2.saveFile(QUrl::fromLocalFile(dir.filePath(QStringLiteral("test.svd")))));
+        QVERIFY(m2.lastError().contains(QStringLiteral(".BIN")));
+        QVERIFY(!QFileInfo::exists(dir.filePath(QStringLiteral("test.svd"))));
+        QVERIFY(!QFileInfo::exists(dir.filePath(QStringLiteral("test.bin"))));
     }
 
     // Optional: FAEDITOR_SVD_FIXTURE=/path/to/backup.SVD runs against a real FA backup.

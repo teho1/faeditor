@@ -58,17 +58,22 @@ FANTOM writes target documented Temporary Scene/Tone areas only.
 3. Tab **1. Sets & Tones**: pick a User/Preset slot from the **FA Set** dropdown (top bar) to recall it, select a part (left), click a tone to assign (right; icon previews). Optional **Scan** for User names. Local projects are in the **Library** tab.
 4. **Mixer**, **Effects**, and **Tone** edit Temporary data on the FA. **Push Temp** for a full Temporary rewrite. To keep a **User** slot permanently, use **Write** on the FA itself (SysEx only edits Temporary).
 
-## Reorder User Studio Sets
+## Reorder User Studio Sets (experimental)
+
+> **Experimental.** Roland does not document the backup format. Keep an untouched copy of
+> your original backup (`.SVD` **and** `.BIN`) before using this, so you can restore it.
 
 The FA has no SysEx command that stores into a User Studio Set slot, so slots are
 rearranged in an SD-card backup instead:
 
-1. On the FA, back up to the SD card and copy the `.SVD` file to your computer.
-2. **File → Reorder User Studio Sets (SVD Backup)…**, open the backup, then drag sets
+1. On the FA, back up to the SD card and copy **both** the `.SVD` and the matching `.BIN`
+   to the same folder on your computer.
+2. **File → Reorder User Studio Sets (Experimental)…**, open the backup, then drag sets
    by their ≡ handle, use ▲/▼ (Alt+Up/Down), **Move** or **Swap** to a slot number,
    or **Used Sets to Top** to close gaps.
 3. **Save Reordered Backup…** writes a *new* backup pair (default `REORDER.SVD` plus
-   `REORDER.BIN`). Copy **both** files to the backup folder on the SD card and use
+   `REORDER.BIN`, copied verbatim from the original `.BIN`). The app refuses to save when
+   the original `.BIN` is not next to the `.SVD`; it never generates one. Copy **both** files to the backup folder on the SD card and use
    Restore on the FA — the FA reports a read error if the `.BIN` partner is missing.
 
 Only whole records are moved: each Studio Set together with its per-slot companion

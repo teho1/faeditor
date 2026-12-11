@@ -10,7 +10,7 @@ import FAEditor
 Dialog {
     id: root
     modal: true
-    title: "Reorder User Studio Sets"
+    title: "Reorder User Studio Sets (Experimental)"
     width: parent ? Math.min(parent.width - 40, 760) : 760
     height: parent ? parent.height - 40 : 640
     parent: Overlay.overlay
@@ -69,11 +69,27 @@ Dialog {
         informativeText: "To apply it on the FA:\n"
             + "1. Copy BOTH new files (.SVD and .BIN with the same name) into the same backup folder on the SD card as your original backup.\n"
             + "2. On the FA, open the Restore function in the Utility menu and choose the new file.\n"
-            + "3. Keep your original backup file: restoring it puts everything back as it was."
+            + "3. Keep your original backup (.SVD and .BIN) unchanged: restoring it puts everything back as it was."
     }
 
     contentItem: ColumnLayout {
         spacing: 8
+
+        Frame {
+            Layout.fillWidth: true
+            padding: 10
+            background: Rectangle { color: "transparent"; border.color: LogicTheme.warning; radius: 6 }
+            Label {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                color: LogicTheme.warning
+                text: "EXPERIMENTAL. The FA backup format is not documented by Roland. "
+                      + "Before you start, copy your original backup (both the .SVD and the .BIN) "
+                      + "from the SD card to your computer and keep it unchanged. "
+                      + "This tool only writes a new backup under a new name; restoring the original "
+                      + "backup on the FA puts every User Studio Set back as it was."
+            }
+        }
 
         RowLayout {
             Layout.fillWidth: true
