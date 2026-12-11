@@ -38,6 +38,8 @@ ctest --test-dir build --output-on-failure
 open build/FAEditor.app
 ```
 
+Windows (x64, MSVC) builds with the same CMake commands; the `Windows build` workflow publishes a zip with the Qt runtime as a run artifact. Windows MIDI uses the WinMM backend.
+
 An optional standalone FANTOM development shell can still be built for adapter work:
 
 ```bash
