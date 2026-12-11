@@ -25,3 +25,6 @@ roland_specs/
 # Local/editor scratch
 *.swp
 *~
+
+# Python
+__pycache__/
