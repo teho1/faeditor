@@ -211,7 +211,9 @@ bool MidiDeviceModel::connectWithCurrentSelection(bool resetHost)
     if (m_platform->isConnected()) m_platform->closeMidiConnection();
 
     QString err;
+    m_lastOpenFailed = false;
     if (!m_platform->openMidiConnection(m_selectedInput, m_selectedOutput, &err)) {
+        m_lastOpenFailed = true;
         setStatus(err);
         m_connected = false;
         m_connectedName.clear();
@@ -284,7 +286,9 @@ bool MidiDeviceModel::autoConnectFa()
         if (connectWithCurrentSelection(false))
             return true;
     }
-    setStatus(QStringLiteral("FA MIDI port found but it did not reply — wait and tap Connect"));
+    // Keep the port error when opening failed; the generic hint is for silent ports.
+    if (!m_lastOpenFailed)
+        setStatus(QStringLiteral("FA MIDI port found but it did not reply — wait and tap Connect"));
     return false;
 }
 
@@ -334,7 +338,7 @@ bool MidiDeviceModel::connectedPortStillPresent() const
 void MidiDeviceModel::startConnectionPoll()
 {
     m_unhealthyPolls = 0;
-    m_pollGraceUntilMs = QDateTime::currentMSecsSinceEpoch() + 5000;
+    m_pollGraceUntilMs = QDateTime::currentMSecsSinceEpoch() + m_pollGraceMs;
     if (!m_connectionPoll.isActive())
         m_connectionPoll.start();
 }

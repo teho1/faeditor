@@ -58,6 +58,8 @@ public:
     Q_INVOKABLE bool probeIdentity();
     /** True if current selection still refers to valid ports. */
     Q_INVOKABLE bool selectionValid() const;
+    /** Delay before the first health poll after connecting (tests use 0). */
+    void setConnectionPollGraceMs(int ms) { m_pollGraceMs = ms; }
 
 signals:
     void connectedChanged();
@@ -86,6 +88,8 @@ private:
     QTimer m_connectionPoll;
     int m_unhealthyPolls = 0;
     qint64 m_pollGraceUntilMs = 0;
+    int m_pollGraceMs = 5000;
+    bool m_lastOpenFailed = false;
 
 private slots:
     void pollConnection();

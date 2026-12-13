@@ -23,7 +23,7 @@ void MidiPlatformTests::connectionSucceeds()
     QVERIFY(model.autoConnectFa());
     QVERIFY(model.connected()); QVERIFY(fake.connected);
     QCOMPARE(model.connectedName(),QStringLiteral("FA-08"));
-    QVERIFY(model.statusText().contains(QStringLiteral("21")));
+    QCOMPARE(model.statusText(),QStringLiteral("Connected: FA-08"));
 }
 
 void MidiPlatformTests::connectionFailureIsReported()
@@ -45,8 +45,13 @@ void MidiPlatformTests::identityReplyIsReported()
 void MidiPlatformTests::unhealthyPortDisconnects()
 {
     FakeInstrumentPlatform fake; fake.connected=false;
-    MidiDeviceModel model(&fake); QVERIFY(model.autoConnectFa());
+    MidiDeviceModel model(&fake); model.setConnectionPollGraceMs(0); QVERIFY(model.autoConnectFa());
     fake.healthy=false;
+    // Two failed polls are tolerated (iOS port wobble); the third disconnects.
+    for (int i=0;i<2;++i) {
+        QVERIFY(QMetaObject::invokeMethod(&model,"pollConnection",Qt::DirectConnection));
+        QVERIFY(model.connected());
+    }
     QVERIFY(QMetaObject::invokeMethod(&model,"pollConnection",Qt::DirectConnection));
     QVERIFY(!model.connected()); QVERIFY(!fake.connected);
     QVERIFY(model.statusText().contains(QStringLiteral("disconnected")));
